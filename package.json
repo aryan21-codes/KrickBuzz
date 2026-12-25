@@ -1,0 +1,20 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace apps/api run dev",
+    "dev:api2": "node --experimental-sqlite -e \"process.env.PORT='4002'; process.env.DISABLE_SIMULATOR='true'; require('child_process').spawn('npm', ['--workspace', 'apps/api', 'run', 'dev'], {stdio:'inherit', shell:true})\"",
+    "dev:pubsub": "node apps/pubsub/server.mjs",
+    "dev:web": "npm --workspace apps/web run dev",
+    "build:api": "npm --workspace apps/api run build",
+    "build:web": "npm --workspace apps/web run build",
+    "build": "npm run build:api && npm run build:web",
+    "test": "npm --workspace apps/api run test",
+    "bench:ws": "npm --workspace apps/api run bench:ws"
+  }
+}

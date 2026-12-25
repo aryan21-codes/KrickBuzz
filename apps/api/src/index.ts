@@ -1,5 +1,15 @@
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import { createApp } from './app.js';
+
+// Load root .env natively in Node 22 (zero extra dependency)
+for (const candidate of [path.resolve(process.cwd(), '.env'), path.resolve(process.cwd(), '../../.env')]) {
+  if (fs.existsSync(candidate) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(candidate);
+    break;
+  }
+}
 import { createDb } from './db.js';
 import { PubSubBus } from './pubsub.js';
 import { MatchSimulator } from './simulator.js';

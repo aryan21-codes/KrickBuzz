@@ -1,13 +1,12 @@
 import { computeScoreboard } from './cricket.js';
 import type { Ball, Match, Scoreboard } from './types.js';
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-
 async function callGemini(systemPrompt: string, userPrompt: string): Promise<string | null> {
-  if (!GEMINI_API_KEY) return null;
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  if (!apiKey) return null;
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -52,7 +51,7 @@ export async function moderateChatMessage(text: string): Promise<{ allowed: bool
     }
   }
 
-  if (GEMINI_API_KEY) {
+  if (process.env.GEMINI_API_KEY) {
     const verdict = await callGemini(
       'You are a strict live-sports chat moderator. Reply ONLY with "ALLOW" or "BLOCK". Block hate speech, slurs, harassment, threats, profanity, or spam.',
       `Message: "${normalized}"`
@@ -70,7 +69,7 @@ export async function moderateChatMessage(text: string): Promise<{ allowed: bool
 export async function generateBallCommentary(ball: Ball, scoreboard: Scoreboard): Promise<string> {
   const overLabel = `${ball.over - 1}.${ball.ballInOver}`;
 
-  if (GEMINI_API_KEY) {
+  if (process.env.GEMINI_API_KEY) {
     const prompt = JSON.stringify({
       over: overLabel,
       batter: ball.batter,
@@ -251,7 +250,7 @@ export async function answerMatchQuestion(question: string, match: Match, balls:
     totalBallsStored: balls.length,
   };
 
-  if (GEMINI_API_KEY && balls.length > 0) {
+  if (process.env.GEMINI_API_KEY && balls.length > 0) {
     const aiAnswer = await callGemini(
       `You are Krikbuzz Live's match analyst. Answer ONLY using the JSON match data provided. NEVER invent numbers, players, weather, pitch conditions, records, or predictions. If the JSON does not contain the answer, reply EXACTLY: "${REFUSAL_TEXT}"`,
       `Match Data JSON:\n${JSON.stringify(snapshot)}\n\nQuestion: ${question}`
@@ -285,7 +284,7 @@ export async function generateInningsSummary(match: Match, balls: Ball[], inning
       : `Extras contributed ${sb.extras.total} runs to the innings total.`,
   ];
 
-  if (!GEMINI_API_KEY) return fallbackHighlights;
+  if (!process.env.GEMINI_API_KEY) return fallbackHighlights;
 
   const raw = await callGemini(
     'Summarize this cricket innings in exactly 3 short bullet highlights using ONLY the provided JSON stats. No invented facts.',
